@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BSJAV AI PRO — Extracción & Edición Viral</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#7c3aed" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body { background-color: #09090b; color: #f4f4f5; font-family: 'Inter', system-ui, sans-serif; }
+    .glass { background: rgba(24, 24, 27, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .gradient-btn { background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); }
+    .gradient-btn:hover { opacity: 0.92; }
+    .tab-active { color: #a855f7; border-bottom: 2px solid #a855f7; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-6">
+
+  <!-- HEADER -->
+  <header class="glass sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center font-black text-white shadow-lg shadow-purple-600/30">
+        <i class="fa-solid fa-bolt"></i>
+      </div>
+      <div>
+        <h1 class="font-extrabold text-sm md:text-base tracking-tight leading-none">BSJAV AI <span class="text-purple-400">PRO</span></h1>
+        <p class="text-[11px] text-zinc-400">Extracción & Edición Viral</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="serverBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Sin conectar
+      </span>
+      <button onclick="openSettings()" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition" title="Configurar APIs y Servidor">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓN PRINCIPAL -->
+  <nav class="glass border-t md:border-t-0 md:border-b border-zinc-800 fixed bottom-0 left-0 right-0 md:static z-30 flex justify-around md:justify-center md:gap-6 px-2 py-2">
+    <button onclick="switchTab('import')" id="nav-import" class="tab-btn tab-active flex flex-col md:flex-row items-center gap-1 md:gap-2 px-3 py-1.5 text-xs md:text-sm font-semibold">
+      <i class="fa-solid fa-cloud-arrow-down"></i><span>Importar</span>
+    </button>
+    <button onclick="switchTab('radar')" id="nav-radar" class="tab-btn text-zinc-400 flex flex-col md:flex-row items-center gap-1 md:gap-2 px-3 py-1.5 text-xs md:text-sm font-semibold">
+      <i class="fa-solid fa-radar"></i><span>YT Radar</span>
+    </button>
+    <button onclick="switchTab('folders')" id="nav-folders" class="tab-btn text-zinc-400 flex flex-col md:flex-row items-center gap-1 md:gap-2 px-3 py-1.5 text-xs md:text-sm font-semibold">
+      <i class="fa-solid fa-folder-open"></i><span>Carpetas</span>
+    </button>
+    <button onclick="switchTab('clips')" id="nav-clips" class="tab-btn text-zinc-400 flex flex-col md:flex-row items-center gap-1 md:gap-2 px-3 py-1.5 text-xs md:text-sm font-semibold">
+      <i class="fa-solid fa-fire"></i><span>Clips IA</span>
+    </button>
+    <button onclick="switchTab('studio')" id="nav-studio" class="tab-btn text-zinc-400 flex flex-col md:flex-row items-center gap-1 md:gap-2 px-3 py-1.5 text-xs md:text-sm font-semibold">
+      <i class="fa-solid fa-scissors"></i><span>Estudio</span>
+    </button>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 space-y-6">
+
+    <!-- 1. IMPORTAR MULTI-RED -->
+    <section id="sec-import" class="tab-section space-y-4">
+      <div class="glass rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-link text-purple-400"></i> Importar Multi-Red</h2>
+          <div class="flex gap-2 text-zinc-400 text-sm">
+            <i class="fa-brands fa-youtube text-red-500"></i>
+            <i class="fa-brands fa-tiktok text-white"></i>
+            <i class="fa-brands fa-instagram text-pink-500"></i>
+            <i class="fa-brands fa-facebook text-blue-500"></i>
+          </div>
+        </div>
+
+        <p class="text-xs text-zinc-400">Pega cualquier enlace público de YouTube, TikTok, Instagram Reels o Facebook Watch, o sube un archivo desde tu dispositivo.</p>
+
+        <div class="space-y-3">
+          <input id="videoUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=... o enlace de TikTok/Facebook/IG"
+            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] text-zinc-400 block mb-1">Carpeta destino</label>
+              <input id="folderInput" type="text" value="Proyectos Virales" placeholder="Nombre de carpeta"
+                class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-[11px] text-zinc-400 block mb-1">Cantidad de clips a extraer</label>
+              <select id="clipCountInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+                <option value="2">2 Clips Virales</option>
+                <option value="3" selected>3 Clips Virales (Recomendado)</option>
+                <option value="5">5 Clips Virales</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="startUrlExtraction()" class="w-full gradient-btn py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-purple-700/25 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Extraer Clips Virales con IA
+          </button>
+        </div>
+
+        <div class="relative flex py-2 items-center">
+          <div class="flex-grow border-t border-zinc-800"></div>
+          <span class="flex-shrink mx-3 text-xs text-zinc-500 uppercase">o sube un video local</span>
+          <div class="flex-grow border-t border-zinc-800"></div>
+        </div>
+
+        <label class="border-2 border-dashed border-zinc-700 hover:border-purple-500 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition bg-zinc-900/40">
+          <i class="fa-solid fa-file-video text-3xl text-purple-400 mb-2"></i>
+          <span class="text-sm font-semibold">Seleccionar video MP4 / MOV de la galería</span>
+          <span class="text-xs text-zinc-500 mt-1">Se transcribirá y cortará automáticamente</span>
+          <input id="localFileInput" type="file" accept="video/*" class="hidden" onchange="startFileExtraction(event)" />
+        </label>
+      </div>
+
+      <!-- BARRA DE PROGRESO DEL MOTOR AUTOCLIP -->
+      <div id="jobProgressBox" class="hidden glass rounded-2xl p-5 border border-purple-500/40 space-y-3">
+        <div class="flex justify-between items-center">
+          <span id="jobStatusText" class="text-sm font-semibold text-purple-300">Procesando video...</span>
+          <span id="jobPercentText" class="text-xs font-bold bg-purple-950 text-purple-300 px-2.5 py-1 rounded-full">10%</span>
+        </div>
+        <div class="w-full bg-zinc-800 rounded-full h-2.5 overflow-hidden">
+          <div id="jobProgressBar" class="gradient-btn h-2.5 rounded-full transition-all duration-500" style="width: 10%"></div>
+        </div>
+        <p class="text-[11px] text-zinc-400">Nota: Si el servidor gratuito en Render estaba en reposo, el primer arranque tarda ~40 segundos.</p>
+      </div>
+    </section>
+
+    <!-- 2. CANALES YT RADAR (DINÁMICO PARA CUALQUIER CANAL) -->
+    <section id="sec-radar" class="tab-section hidden space-y-4">
+      <div class="glass rounded-2xl p-5 space-y-4">
+        <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-satellite-dish text-emerald-400"></i> Canales YT Radar</h2>
+        <p class="text-xs text-zinc-400">Escribe cualquier <code class="text-purple-400">@handle</code>, nombre de canal o pega el enlace de cualquier canal de YouTube para escanear sus videos con mayor potencial viral.</p>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="radarChannelInput" type="text" placeholder="Ej: @MrBeast, @AlofokeElIluminado, o https://youtube.com/@..."
+            class="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500" />
+          <button onclick="scanChannelRadar()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-magnifying-glass-chart"></i> Escanear Canal
+          </button>
+        </div>
+
+        <!-- Canales guardados dinámicamente por el usuario -->
+        <div id="savedChannelsChips" class="flex flex-wrap gap-2 pt-1"></div>
+      </div>
+
+      <div id="radarChannelHeader" class="hidden glass rounded-2xl p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img id="radarChannelThumb" src="" class="w-12 h-12 rounded-full object-cover border border-zinc-700" />
+          <div>
+            <h3 id="radarChannelTitle" class="font-bold text-base"></h3>
+            <p class="text-xs text-zinc-400">Videos ordenados por Índice de Viralidad</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="radarResultsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 3. CARPETAS -->
+    <section id="sec-folders" class="tab-section hidden space-y-4">
+      <div class="glass rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-folder-tree text-amber-400"></i> Carpetas de Proyectos</h2>
+          <button onclick="clearHistory()" class="text-xs text-red-400 hover:underline">Limpiar historial</button>
+        </div>
+        <div id="foldersContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 4. CLIPS IA SCORE -->
+    <section id="sec-clips" class="tab-section hidden space-y-4">
+      <div class="glass rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-ranking-star text-pink-500"></i> Clips IA Score (0-100)</h2>
+          <p id="activeProjectLabel" class="text-xs text-zinc-400">Selecciona un clip para abrirlo en el Estudio Editor</p>
+        </div>
+      </div>
+      <div id="clipsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 5. ESTUDIO EDITOR 9:16 -->
+    <section id="sec-studio" class="tab-section hidden space-y-4">
+      <div class="glass rounded-2xl p-5 space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-film text-purple-400"></i> Estudio Editor 9:16 HD</h2>
+          <span class="text-xs bg-purple-950 text-purple-300 px-3 py-1 rounded-full font-semibold">1080x1920 • 60fps</span>
+        </div>
+
+        <div id="studioEmptyState" class="text-center py-10 text-zinc-500 text-sm">
+          Aún no has seleccionado ningún clip. Ve a <b>Importar</b> o <b>Clips IA</b> y pulsa "Editar en Estudio".
+        </div>
+
+        <div id="studioEditorPanel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Vista previa 9:16 simulada -->
+          <div class="flex flex-col items-center">
+            <div class="w-60 aspect-[9/16] bg-zinc-950 rounded-2xl border-2 border-zinc-700 relative overflow-hidden flex flex-col justify-between p-4 shadow-2xl">
+              <div class="bg-black/60 backdrop-blur px-3 py-1.5 rounded-lg text-center">
+                <p id="previewTitleOverlay" class="text-xs font-extrabold uppercase text-white tracking-wide">TÍTULO VIRAL</p>
+              </div>
+              <div class="text-center my-auto">
+                <i class="fa-solid fa-mobile-screen text-4xl text-zinc-700 mb-2"></i>
+                <p class="text-[11px] text-zinc-400">Formato Vertical 9:16<br/>Fondo Blur Automático</p>
+              </div>
+              <div id="previewCaptionBox" class="text-center mb-4">
+                <span id="previewCaptionText" class="bg-black/75 px-2.5 py-1 rounded font-black text-sm uppercase text-yellow-300 shadow">
+                  SUBTÍTULOS KARAOKE IA
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles de Edición -->
+          <div class="space-y-4">
+            <div>
+              <label class="text-xs text-zinc-400 font-semibold block mb-1">Título Viral del Clip</label>
+              <input id="editClipTitle" type="text" oninput="document.getElementById('previewTitleOverlay').innerText = this.value"
+                class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-zinc-400 font-semibold block mb-1">Inicio (segundos)</label>
+                <input id="editStartSec" type="number" step="0.5"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs text-zinc-400 font-semibold block mb-1">Fin (segundos)</label>
+                <input id="editEndSec" type="number" step="0.5"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs text-zinc-400 font-semibold block mb-1">Estilo Auto-Captions Karaoke</label>
+              <select id="editCaptionColor" onchange="updateCaptionPreviewColor(this.value)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm">
+                <option value="&H0000FFFF">Amarillo Viral (#FFFF00)</option>
+                <option value="&H0000FF00">Verde Neón (#00FF00)</option>
+                <option value="&H00FF00FF">Magenta TikTok (#FF00FF)</option>
+                <option value="&H00FFFFFF">Blanco Puro (#FFFFFF)</option>
+              </select>
+            </div>
+
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+              <input id="editBurnCaptions" type="checkbox" checked class="accent-purple-600 w-4 h-4" />
+              <span>Quemar subtítulos dinámicos sincronizados en el video</span>
+            </label>
+
+            <button id="exportBtn" onclick="renderFinalClip()" class="w-full gradient-btn py-3.5 rounded-xl font-bold text-sm text-white shadow-lg flex items-center justify-center gap-2">
+              <i class="fa-solid fa-download"></i> Exportar 9:16 HD 1080p (.MP4)
+            </button>
+
+            <div id="exportResultBox" class="hidden p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-center space-y-2">
+              <p class="text-xs text-emerald-300 font-semibold">¡Video renderizado con éxito!</p>
+              <a id="downloadFinalLink" href="#" target="_blank" download class="inline-block bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg">
+                <i class="fa-solid fa-file-arrow-down mr-1"></i> Descargar MP4 al Teléfono
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE CONFIGURACIÓN -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4 border border-zinc-700">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-sliders text-purple-400 mr-2"></i>Conexión Backend y APIs</h3>
+        <button onclick="closeSettings()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-zinc-300 font-semibold block mb-1">URL del Backend en Render</label>
+          <input id="cfgBackendUrl" type="url" placeholder="https://bsjav-backend.onrender.com"
+            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="text-zinc-300 font-semibold block mb-1">Gemini API Key (Google AI Studio)</label>
+          <input id="cfgGeminiKey" type="password" placeholder="AIzaSy..."
+            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="text-zinc-300 font-semibold block mb-1">YouTube Data API v3 Key (Para Radar)</label>
+          <input id="cfgYoutubeKey" type="password" placeholder="AIzaSy..."
+            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+      </div>
+
+      <button onclick="saveSettings()" class="w-full gradient-btn py-3 rounded-xl font-bold text-sm text-white">
+        Guardar y Conectar
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Registro PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let state = {
+      backendUrl: localStorage.getItem('bsjav_backend') || '',
+      geminiKey: localStorage.getItem('bsjav_gemini') || '',
+      youtubeKey: localStorage.getItem('bsjav_youtube') || '',
+      savedChannels: JSON.parse(localStorage.getItem('bsjav_channels') || '[]'),
+      projects: JSON.parse(localStorage.getItem('bsjav_projects') || '[]'),
+      activeJob: null,
+      activeClipIndex: 0
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('tab-active');
+        b.classList.add('text-zinc-400');
+      });
+      document.getElementById(`sec-${tab}`).classList.remove('hidden');
+      const btn = document.getElementById(`nav-${tab}`);
+      btn.classList.add('tab-active');
+      btn.classList.remove('text-zinc-400');
+
+      if (tab === 'folders') renderFolders();
+      if (tab === 'clips') renderActiveClips();
+    }
+
+    function openSettings() {
+      document.getElementById('cfgBackendUrl').value = state.backendUrl;
+      document.getElementById('cfgGeminiKey').value = state.geminiKey;
+      document.getElementById('cfgYoutubeKey').value = state.youtubeKey;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    async function saveSettings() {
+      state.backendUrl = document.getElementById('cfgBackendUrl').value.trim().replace(/\/$/, '');
+      state.geminiKey = document.getElementById('cfgGeminiKey').value.trim();
+      state.youtubeKey = document.getElementById('cfgYoutubeKey').value.trim();
+
+      localStorage.setItem('bsjav_backend', state.backendUrl);
+      localStorage.setItem('bsjav_gemini', state.geminiKey);
+      localStorage.setItem('bsjav_youtube', state.youtubeKey);
+
+      closeSettings();
+      checkBackendHealth();
+    }
+
+    async function checkBackendHealth() {
+      const badge = document.getElementById('serverBadge');
+      if (!state.backendUrl) {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Configura URL`;
+        return;
+      }
+      try {
+        const res = await fetch(`${state.backendUrl}/`);
+        if (res.ok) {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Motor Activo`;
+          badge.classList.replace('text-zinc-400', 'text-emerald-300');
+        }
+      } catch {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span> Desconectado`;
+      }
+    }
+
+    function ensureConfig(needYoutube = false) {
+      if (!state.backendUrl) {
+        alert('Primero configura la URL de tu servidor Render en el icono de engranaje (⚙️).');
+        openSettings();
+        return false;
+      }
+      if (!needYoutube && !state.geminiKey) {
+        alert('Ingresa tu Gemini API Key en configuración (⚙️).');
+        openSettings();
+        return false;
+      }
+      if (needYoutube && !state.youtubeKey) {
+        alert('Ingresa tu YouTube Data API v3 Key en configuración (⚙️) para usar el Radar.');
+        openSettings();
+        return false;
+      }
+      return true;
+    }
+
+    // 1. IMPORTACIÓN MULTI-RED Y LOCAL
+    async function startUrlExtraction(overrideUrl = null) {
+      if (!ensureConfig(false)) return;
+      const url = overrideUrl || document.getElementById('videoUrlInput').value.trim();
+      if (!url) return alert('Pega un enlace de video válido.');
+
+      const folder = document.getElementById('folderInput').value.trim() || 'General';
+      const clipCount = parseInt(document.getElementById('clipCountInput').value);
+
+      showProgress('Conectando con motor AutoClip en Render...', 10);
+
+      try {
+        const res = await fetch(`${state.backendUrl}/api/process-url`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            video_url: url,
+            gemini_api_key: state.geminiKey,
+            folder_name: folder,
+            clip_count: clipCount
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error iniciando extracción');
+        pollJob(data.job_id);
+      } catch (err) {
+        alert(err.message);
+        document.getElementById('jobProgressBox').classList.add('hidden');
+      }
+    }
+
+    async function startFileExtraction(event) {
+      if (!ensureConfig(false)) return;
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const folder = document.getElementById('folderInput').value.trim() || 'Subidas Locales';
+      const clipCount = parseInt(document.getElementById('clipCountInput').value);
+
+      showProgress(`Subiendo "${file.name}" al servidor...`, 12);
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('gemini_api_key', state.geminiKey);
+      formData.append('folder_name', folder);
+      formData.append('clip_count', clipCount);
+
+      try {
+        const res = await fetch(`${state.backendUrl}/api/process-upload`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error subiendo archivo');
+        pollJob(data.job_id);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function showProgress(msg, pct) {
+      document.getElementById('jobProgressBox').classList.remove('hidden');
+      document.getElementById('jobStatusText').innerText = msg;
+      document.getElementById('jobPercentText').innerText = `${pct}%`;
+      document.getElementById('jobProgressBar').style.width = `${pct}%`;
+    }
+
+    function pollJob(jobId) {
+      const interval = setInterval(async () => {
+        try {
+          const res = await fetch(`${state.backendUrl}/api/jobs/${jobId}`);
+          const job = await res.json();
+
+          showProgress(job.message, job.progress);
+
+          if (job.status === 'completed') {
+            clearInterval(interval);
+            state.activeJob = job;
+            state.projects.unshift(job);
+            localStorage.setItem('bsjav_projects', JSON.stringify(state.projects));
+            setTimeout(() => {
+              document.getElementById('jobProgressBox').classList.add('hidden');
+              switchTab('clips');
+            }, 800);
+          } else if (job.status === 'error') {
+            clearInterval(interval);
+            alert(job.message);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }, 3000);
+    }
+
+    // 2. RADAR DE CANALES DINÁMICO (CUALQUIER CANAL)
+    function renderSavedChannelChips() {
+      const box = document.getElementById('savedChannelsChips');
+      if (!state.savedChannels.length) {
+        box.innerHTML = `<span class="text-[11px] text-zinc-500">Tus canales buscados aparecerán aquí como acceso rápido.</span>`;
+        return;
+      }
+      box.innerHTML = state.savedChannels.map(ch => `
+        <button onclick="document.getElementById('radarChannelInput').value='${ch}'; scanChannelRadar();"
+          class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          <i class="fa-brands fa-youtube text-red-500"></i> ${ch}
+        </button>
+      `).join('');
+    }
+
+    async function scanChannelRadar() {
+      if (!ensureConfig(true)) return;
+      const input = document.getElementById('radarChannelInput').value.trim();
+      if (!input) return alert('Escribe cualquier @handle o URL de canal de YouTube.');
+
+      const grid = document.getElementById('radarResultsGrid');
+      grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-zinc-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Escaneando métricas del canal...</div>`;
+
+      try {
+        const res = await fetch(`${state.backendUrl}/api/radar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            channel_input: input,
+            youtube_api_key: state.youtubeKey,
+            max_results: 8
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error consultando YouTube API');
+
+        // Guardar canal en historial rápido si no existe
+        if (!state.savedChannels.includes(input)) {
+          state.savedChannels.unshift(input);
+          state.savedChannels = state.savedChannels.slice(0, 8);
+          localStorage.setItem('bsjav_channels', JSON.stringify(state.savedChannels));
+          renderSavedChannelChips();
+        }
+
+        document.getElementById('radarChannelHeader').classList.remove('hidden');
+        document.getElementById('radarChannelThumb').src = data.channel.thumb;
+        document.getElementById('radarChannelTitle').innerText = data.channel.title;
+
+        grid.innerHTML = data.videos.map(v => `
+          <div class="glass rounded-2xl overflow-hidden flex flex-col justify-between border border-zinc-800">
+            <div>
+              <div class="relative">
+                <img src="${v.thumbnail}" class="w-full h-44 object-cover" />
+                <span class="absolute top-2 right-2 bg-black/80 text-emerald-400 font-extrabold text-xs px-2.5 py-1 rounded-full border border-emerald-500/40">
+                  🔥 Viral Score: ${v.viral_score}/100
+                </span>
+              </div>
+              <div class="p-4 space-y-1.5">
+                <h4 class="font-bold text-sm line-clamp-2">${v.title}</h4>
+                <p class="text-xs text-zinc-400">${v.views.toLocaleString()} vistas • ${v.likes.toLocaleString()} likes • ${v.published_at}</p>
+              </div>
+            </div>
+            <div class="px-4 pb-4">
+              <button onclick="switchTab('import'); startUrlExtraction('${v.url}');"
+                class="w-full gradient-btn py-2.5 rounded-xl text-xs font-bold text-white">
+                <i class="fa-solid fa-scissors mr-1"></i> Extraer Clips de este Video
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        grid.innerHTML = `<div class="col-span-full text-center py-6 text-red-400 text-sm">${err.message}</div>`;
+      }
+    }
+
+    // 3. CARPETAS
+    function renderFolders() {
+      const container = document.getElementById('foldersContainer');
+      if (!state.projects.length) {
+        container.innerHTML = `<p class="text-sm text-zinc-500">No hay proyectos guardados aún.</p>`;
+        return;
+      }
+      container.innerHTML = state.projects.map((proj, idx) => `
+        <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-amber-400 font-semibold uppercase"><i class="fa-solid fa-folder mr-1"></i> ${proj.folder || 'General'}</span>
+            <h4 class="font-bold text-sm truncate max-w-xs sm:max-w-md">${proj.source}</h4>
+            <p class="text-xs text-zinc-400">${proj.clips.length} clips detectados por IA</p>
+          </div>
+          <button onclick="openProjectClips(${idx})" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+            Ver Clips
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openProjectClips(idx) {
+      state.activeJob = state.projects[idx];
+      switchTab('clips');
+    }
+
+    function clearHistory() {
+      state.projects = [];
+      localStorage.removeItem('bsjav_projects');
+      renderFolders();
+    }
+
+    // 4. CLIPS IA SCORE
+    function renderActiveClips() {
+      const container = document.getElementById('clipsListContainer');
+      const job = state.activeJob || state.projects[0];
+      if (!job || !job.clips) {
+        container.innerHTML = `<div class="col-span-full text-center py-10 text-zinc-500 text-sm">Importa un video primero para ver sus clips ordenados por Viral Score.</div>`;
+        return;
+      }
+      state.activeJob = job;
+      document.getElementById('activeProjectLabel').innerText = `Fuente: ${job.source}`;
+
+      const sorted = [...job.clips].sort((a, b) => b.score - a.score);
+      container.innerHTML = sorted.map((clip, i) => `
+        <div class="glass rounded-2xl p-5 flex flex-col justify-between space-y-4 border border-zinc-800">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-pink-950 text-pink-300 border border-pink-500/30">
+                Viral Score: ${clip.score}/100
+              </span>
+              <span class="text-xs text-zinc-400 font-mono">${clip.start}s → ${clip.end}s (${(clip.end - clip.start).toFixed(1)}s)</span>
+            </div>
+            <h3 class="font-bold text-base">${clip.title}</h3>
+            <p class="text-xs text-zinc-300 leading-relaxed">${clip.reason}</p>
+          </div>
+          <button onclick="openInStudio(${i})" class="w-full gradient-btn py-2.5 rounded-xl text-xs font-bold text-white">
+            <i class="fa-solid fa-sliders mr-1"></i> Editar en Estudio 9:16
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // 5. ESTUDIO EDITOR Y EXPORTACIÓN 9:16
+    function openInStudio(clipIdx) {
+      const clip = state.activeJob.clips[clipIdx];
+      state.activeClipIndex = clipIdx;
+
+      document.getElementById('studioEmptyState').classList.add('hidden');
+      document.getElementById('studioEditorPanel').classList.remove('hidden');
+      document.getElementById('exportResultBox').classList.add('hidden');
+
+      document.getElementById('editClipTitle').value = clip.title;
+      document.getElementById('previewTitleOverlay').innerText = clip.title;
+      document.getElementById('editStartSec').value = clip.start;
+      document.getElementById('editEndSec').value = clip.end;
+
+      switchTab('studio');
+    }
+
+    function updateCaptionPreviewColor(assColor) {
+      const map = {
+        '&H0000FFFF': '#fde047',
+        '&H0000FF00': '#4ade80',
+        '&H00FF00FF': '#f472b6',
+        '&H00FFFFFF': '#ffffff'
+      };
+      document.getElementById('previewCaptionText').style.color = map[assColor] || '#fde047';
+    }
+
+    async function renderFinalClip() {
+      if (!state.activeJob) return;
+      const btn = document.getElementById('exportBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Renderizando 9:16 con FFmpeg...`;
+
+      try {
+        const res = await fetch(`${state.backendUrl}/api/render-clip`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            job_id: state.activeJob.job_id,
+            clip_index: state.activeClipIndex,
+            start_time: parseFloat(document.getElementById('editStartSec').value),
+            end_time: parseFloat(document.getElementById('editEndSec').value),
+            viral_title: document.getElementById('editClipTitle').value,
+            caption_color: document.getElementById('editCaptionColor').value,
+            burn_captions: document.getElementById('editBurnCaptions').checked
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error renderizando video');
+
+        const fullDownloadUrl = `${state.backendUrl}${data.download_url}`;
+        const link = document.getElementById('downloadFinalLink');
+        link.href = fullDownloadUrl;
+        link.download = data.filename;
+        document.getElementById('exportResultBox').classList.remove('hidden');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-download"></i> Exportar 9:16 HD 1080p (.MP4)`;
+      }
+    }
+
+    // Inicialización
+    checkBackendHealth();
+    renderSavedChannelChips();
+  </script>
+</body>
+</html>

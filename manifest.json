@@ -1,0 +1,24 @@
+{
+  "name": "BSJAV AI PRO — Extracción & Edición Viral",
+  "short_name": "BSJAV AI PRO",
+  "description": "Plataforma de extracción de clips virales con IA, radar de canales y estudio editor 9:16.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/11696/11696712.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/11696/11696712.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
