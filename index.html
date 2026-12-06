@@ -330,7 +330,16 @@
       if (tab === 'clips') renderActiveClips();
     }
 
+    // Relee los ajustes guardados: el estado en memoria puede quedar viejo si
+    // la página lleva abierta desde antes de guardar en otra pestaña.
+    function reloadStateFromStorage() {
+      state.backendUrl = localStorage.getItem('bsjav_backend') || state.backendUrl || '';
+      state.geminiKey = localStorage.getItem('bsjav_gemini') || state.geminiKey || '';
+      state.youtubeKey = localStorage.getItem('bsjav_youtube') || state.youtubeKey || '';
+    }
+
     function openSettings() {
+      reloadStateFromStorage();
       document.getElementById('cfgBackendUrl').value = state.backendUrl;
       document.getElementById('cfgGeminiKey').value = state.geminiKey;
       document.getElementById('cfgYoutubeKey').value = state.youtubeKey;
@@ -339,6 +348,13 @@
 
     function closeSettings() {
       document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function setBadge(html, colorClass) {
+      const badge = document.getElementById('serverBadge');
+      badge.innerHTML = html;
+      badge.classList.remove('text-zinc-400', 'text-emerald-300', 'text-amber-300', 'text-red-300');
+      if (colorClass) badge.classList.add(colorClass);
     }
 
     async function saveSettings() {
@@ -351,27 +367,50 @@
       localStorage.setItem('bsjav_youtube', state.youtubeKey);
 
       closeSettings();
+      // Confirmación inmediata: el guardado NO depende de que el servidor responda.
+      if (state.backendUrl) {
+        setBadge(`<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Guardado ✓ — despertando motor…`, 'text-emerald-300');
+      } else {
+        setBadge(`<span class="w-2 h-2 rounded-full bg-amber-500"></span> Configura URL`, 'text-zinc-400');
+      }
       checkBackendHealth();
     }
 
-    async function checkBackendHealth() {
-      const badge = document.getElementById('serverBadge');
-      if (!state.backendUrl) {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Configura URL`;
-        return;
-      }
+    async function fetchWithTimeout(url, ms = 75000, options = {}) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
       try {
-        const res = await fetch(`${state.backendUrl}/`);
-        if (res.ok) {
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Motor Activo`;
-          badge.classList.replace('text-zinc-400', 'text-emerald-300');
-        }
-      } catch {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span> Desconectado`;
+        return await fetch(url, { ...options, signal: ctrl.signal });
+      } finally {
+        clearTimeout(t);
       }
     }
 
+    async function checkBackendHealth() {
+      reloadStateFromStorage();
+      if (!state.backendUrl) {
+        setBadge(`<span class="w-2 h-2 rounded-full bg-amber-500"></span> Configura URL`, 'text-zinc-400');
+        return;
+      }
+      // La URL sí está guardada: nunca mostrar "Configura URL" a partir de aquí.
+      setBadge(`<span class="w-2 h-2 rounded-full bg-amber-500"></span> Despertando motor…`, 'text-amber-300');
+      // El plan gratis de Render se duerme a los 15 min sin uso: el primer intento
+      // despierta el servidor (~30-50 s) y el segundo ya lo encuentra activo.
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const res = await fetchWithTimeout(`${state.backendUrl}/`, 75000);
+          if (res.ok) {
+            setBadge(`<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Motor Activo`, 'text-emerald-300');
+            return;
+          }
+        } catch (e) { /* reintento abajo */ }
+        if (attempt === 1) await new Promise(r => setTimeout(r, 8000));
+      }
+      setBadge(`<span class="w-2 h-2 rounded-full bg-amber-500"></span> Motor en reposo — toca para reintentar`, 'text-amber-300');
+    }
+
     function ensureConfig(needYoutube = false) {
+      reloadStateFromStorage();
       if (!state.backendUrl) {
         alert('Primero configura la URL de tu servidor Render en el icono de engranaje (⚙️).');
         openSettings();
@@ -399,10 +438,10 @@
       const folder = document.getElementById('folderInput').value.trim() || 'General';
       const clipCount = parseInt(document.getElementById('clipCountInput').value);
 
-      showProgress('Conectando con motor AutoClip en Render...', 10);
+      showProgress('Despertando el motor en Render (la primera vez tarda ~40 s)…', 10);
 
       try {
-        const res = await fetch(`${state.backendUrl}/api/process-url`, {
+        const res = await fetchWithTimeout(`${state.backendUrl}/api/process-url`, 120000, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -416,7 +455,7 @@
         if (!res.ok) throw new Error(data.detail || 'Error iniciando extracción');
         pollJob(data.job_id);
       } catch (err) {
-        alert(err.message);
+        alert(err.name === 'AbortError' ? 'El motor está despertando, espera 30 segundos y vuelve a intentarlo.' : err.message);
         document.getElementById('jobProgressBox').classList.add('hidden');
       }
     }
@@ -686,6 +725,8 @@
     }
 
     // Inicialización
+    document.getElementById('serverBadge').style.cursor = 'pointer';
+    document.getElementById('serverBadge').onclick = () => checkBackendHealth();
     checkBackendHealth();
     renderSavedChannelChips();
   </script>
