@@ -303,6 +303,12 @@
     // Registro PWA Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
+      let swReloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloading) return;
+        swReloading = true;
+        window.location.reload();
+      });
     }
 
     let state = {
@@ -359,6 +365,10 @@
 
     async function saveSettings() {
       state.backendUrl = document.getElementById('cfgBackendUrl').value.trim().replace(/\/$/, '');
+      if (!state.backendUrl) {
+        alert('Escribe la URL de tu servidor Render (ejemplo: https://bsjav-backend.onrender.com) antes de guardar.');
+        return;
+      }
       state.geminiKey = document.getElementById('cfgGeminiKey').value.trim();
       state.youtubeKey = document.getElementById('cfgYoutubeKey').value.trim();
 
