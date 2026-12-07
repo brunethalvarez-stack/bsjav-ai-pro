@@ -452,11 +452,19 @@
           `Gemini: ${gemOk ? '✅ OK' : '❌ Error/Falta Key'} · ` +
           `YouTube: ${ytOk ? '✅ OK' : '❌ Error/Falta Key'}`;
       }
-      setMotorBadge(ghOk ? 'Motor Activo' : 'Error GitHub', ghOk ? 'green' : 'red');
+      if (!state.githubToken || !state.githubRepo) {
+        setMotorBadge('Configura Token', 'orange');
+      } else {
+        setMotorBadge(ghOk ? 'Motor Activo' : 'Error GitHub', ghOk ? 'green' : 'red');
+      }
       return { ghOk, gemOk, ytOk };
     }
 
     async function reconnectMotor() {
+      if (!state.githubToken || !state.githubRepo) {
+        setMotorBadge('Configura Token', 'orange');
+        return;
+      }
       setMotorBadge('Verificando...', 'orange');
       try {
         const ok = await checkGithubConnection();
