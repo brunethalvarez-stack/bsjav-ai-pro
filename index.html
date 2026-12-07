@@ -36,7 +36,12 @@
       <span id="serverBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-amber-500"></span> Sin conectar
       </span>
-      <button onclick="openSettings()" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition" title="Configurar APIs y Servidor">
+      <button id="btnReconnect" type="button" onclick="reconnectMotor()"
+        class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition text-xs font-bold px-3"
+        title="Volver a verificar GitHub Actions">
+        <i class="fa-solid fa-rotate-right mr-1"></i>Reconectar
+      </button>
+      <button onclick="openSettings()" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition" title="Configurar GitHub Actions y APIs">
         <i class="fa-solid fa-gear"></i>
       </button>
     </div>
@@ -77,7 +82,7 @@
           </div>
         </div>
 
-        <p class="text-xs text-zinc-400">Pega cualquier enlace público de YouTube, TikTok, Instagram Reels o Facebook Watch, o sube un archivo desde tu dispositivo.</p>
+        <p class="text-xs text-zinc-400">Pega cualquier enlace público de YouTube, TikTok, Instagram Reels o Facebook Watch. Para un video de tu galería, súbelo a YouTube como "No listado" y pega el enlace.</p>
 
         <div class="space-y-3">
           <input id="videoUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=... o enlace de TikTok/Facebook/IG"
@@ -106,16 +111,15 @@
 
         <div class="relative flex py-2 items-center">
           <div class="flex-grow border-t border-zinc-800"></div>
-          <span class="flex-shrink mx-3 text-xs text-zinc-500 uppercase">o sube un video local</span>
+          <span class="flex-shrink mx-3 text-xs text-zinc-500 uppercase">o usa un video de tu galería</span>
           <div class="flex-grow border-t border-zinc-800"></div>
         </div>
 
-        <label class="border-2 border-dashed border-zinc-700 hover:border-purple-500 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition bg-zinc-900/40">
-          <i class="fa-solid fa-file-video text-3xl text-purple-400 mb-2"></i>
-          <span class="text-sm font-semibold">Seleccionar video MP4 / MOV de la galería</span>
-          <span class="text-xs text-zinc-500 mt-1">Se transcribirá y cortará automáticamente</span>
-          <input id="localFileInput" type="file" accept="video/*" class="hidden" onchange="startFileExtraction(event)" />
-        </label>
+        <div class="border-2 border-dashed border-zinc-800 rounded-2xl p-6 flex flex-col items-center justify-center bg-zinc-900/40 opacity-80">
+          <i class="fa-solid fa-file-video text-3xl text-zinc-600 mb-2"></i>
+          <span class="text-sm font-semibold text-zinc-400">Subida desde la galería no disponible</span>
+          <span class="text-xs text-zinc-500 mt-1 text-center">En esta versión los videos se procesan en GitHub Actions, que no recibe archivos desde el teléfono. Sube el video a YouTube como "No listado" y pega el enlace arriba.</span>
+        </div>
       </div>
 
       <!-- BARRA DE PROGRESO DEL MOTOR AUTOCLIP -->
@@ -127,7 +131,7 @@
         <div class="w-full bg-zinc-800 rounded-full h-2.5 overflow-hidden">
           <div id="jobProgressBar" class="gradient-btn h-2.5 rounded-full transition-all duration-500" style="width: 10%"></div>
         </div>
-        <p class="text-[11px] text-zinc-400">Nota: Si el servidor gratuito en Render estaba en reposo, el primer arranque tarda ~40 segundos.</p>
+        <p class="text-[11px] text-zinc-400">Nota: GitHub Actions procesa en sus servidores gratuitos (16 GB RAM). La primera ejecución tarda ~30 segundos en arrancar; el trabajo completo puede tardar varios minutos según la duración del video.</p>
       </div>
     </section>
 
@@ -189,7 +193,7 @@
       <div class="glass rounded-2xl p-5 space-y-5">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-film text-purple-400"></i> Estudio Editor 9:16 HD</h2>
-          <span class="text-xs bg-purple-950 text-purple-300 px-3 py-1 rounded-full font-semibold">1080x1920 • 60fps</span>
+          <span class="text-xs bg-purple-950 text-purple-300 px-3 py-1 rounded-full font-semibold">1080x1920 • HD</span>
         </div>
 
         <div id="studioEmptyState" class="text-center py-10 text-zinc-500 text-sm">
@@ -251,12 +255,12 @@
               <span>Quemar subtítulos dinámicos sincronizados en el video</span>
             </label>
 
-            <button id="exportBtn" onclick="renderFinalClip()" class="w-full gradient-btn py-3.5 rounded-xl font-bold text-sm text-white shadow-lg flex items-center justify-center gap-2">
-              <i class="fa-solid fa-download"></i> Exportar 9:16 HD 720p (.MP4)
+            <button id="exportBtn" onclick="downloadFinalClip()" class="w-full gradient-btn py-3.5 rounded-xl font-bold text-sm text-white shadow-lg flex items-center justify-center gap-2">
+              <i class="fa-solid fa-download"></i> Descargar clip 9:16 (.MP4)
             </button>
 
             <div id="exportResultBox" class="hidden p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-center space-y-2">
-              <p class="text-xs text-emerald-300 font-semibold">¡Video renderizado con éxito!</p>
+              <p class="text-xs text-emerald-300 font-semibold">¡Clip listo para descargar!</p>
               <a id="downloadFinalLink" href="#" target="_blank" download class="inline-block bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg">
                 <i class="fa-solid fa-file-arrow-down mr-1"></i> Descargar MP4 al Teléfono
               </a>
@@ -271,14 +275,19 @@
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4 border border-zinc-700">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base"><i class="fa-solid fa-sliders text-purple-400 mr-2"></i>Conexión Backend y APIs</h3>
+        <h3 class="font-bold text-base"><i class="fa-solid fa-sliders text-purple-400 mr-2"></i>Conexión GitHub Actions y APIs</h3>
         <button onclick="closeSettings()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="text-zinc-300 font-semibold block mb-1">URL del Backend en Render</label>
-          <input id="cfgBackendUrl" type="url" placeholder="https://bsjav-backend.onrender.com"
+          <label class="text-zinc-300 font-semibold block mb-1">Repositorio GitHub (owner/repo)</label>
+          <input id="cfgGithubRepo" type="text" value="brunethalvarez-stack/bsjav-ai-pro" placeholder="usuario/repositorio"
+            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="text-zinc-300 font-semibold block mb-1">GitHub Fine-grained Token (Actions + Contents)</label>
+          <input id="cfgGithubToken" type="password" placeholder="github_pat_..."
             class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm" />
         </div>
         <div>
@@ -291,9 +300,17 @@
           <input id="cfgYoutubeKey" type="password" placeholder="AIzaSy..."
             class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm" />
         </div>
+
+        <p id="cfgErrorMsg" style="display:none;color:#ff5c5c;font-size:13px;margin:8px 0;"></p>
+        <div id="cfgServiceStatus" style="font-size:12px;margin:8px 0;"></div>
       </div>
 
-      <button onclick="saveSettings()" class="w-full gradient-btn py-3 rounded-xl font-bold text-sm text-white">
+      <button type="button" onclick="testAllServices()"
+        class="w-full bg-zinc-800 hover:bg-zinc-700 py-2.5 rounded-xl font-bold text-sm text-white mb-2">
+        Probar Conexión
+      </button>
+      <button type="button" onclick="saveSettings()"
+        class="w-full gradient-btn py-3 rounded-xl font-bold text-sm text-white">
         Guardar y Conectar
       </button>
     </div>
@@ -303,6 +320,8 @@
     // Registro PWA Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
+      // Si entra una versión nueva del Service Worker, recargar la pestaña
+      // para que nunca siga corriendo el código viejo en memoria.
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
@@ -311,14 +330,18 @@
       });
     }
 
+    const GITHUB_WORKFLOW_FILE = 'extract-clips.yml';
+
     let state = {
-      backendUrl: localStorage.getItem('bsjav_backend') || '',
-      geminiKey: localStorage.getItem('bsjav_gemini') || '',
-      youtubeKey: localStorage.getItem('bsjav_youtube') || '',
+      githubRepo: localStorage.getItem('bsjav_github_repo') || 'brunethalvarez-stack/bsjav-ai-pro',
+      githubToken: localStorage.getItem('bsjav_github_token') || '',
+      geminiKey: localStorage.getItem('bsjav_gemini_key') || '',
+      youtubeKey: localStorage.getItem('bsjav_youtube_key') || '',
       savedChannels: JSON.parse(localStorage.getItem('bsjav_channels') || '[]'),
       projects: JSON.parse(localStorage.getItem('bsjav_projects') || '[]'),
       activeJob: null,
-      activeClipIndex: 0
+      activeClipIndex: 0,
+      clips: []
     };
 
     function switchTab(tab) {
@@ -339,16 +362,34 @@
     // Relee los ajustes guardados: el estado en memoria puede quedar viejo si
     // la página lleva abierta desde antes de guardar en otra pestaña.
     function reloadStateFromStorage() {
-      state.backendUrl = localStorage.getItem('bsjav_backend') || state.backendUrl || '';
-      state.geminiKey = localStorage.getItem('bsjav_gemini') || state.geminiKey || '';
-      state.youtubeKey = localStorage.getItem('bsjav_youtube') || state.youtubeKey || '';
+      // Migración única desde las claves viejas (bsjav_gemini / bsjav_youtube):
+      // el usuario ya las tiene guardadas; copiarlas evita que tenga que
+      // volver a pegarlas con los nombres nuevos. La URL vieja (bsjav_backend)
+      // ya no se usa: Render queda fuera.
+      if (!localStorage.getItem('bsjav_gemini_key') && localStorage.getItem('bsjav_gemini')) {
+        localStorage.setItem('bsjav_gemini_key', localStorage.getItem('bsjav_gemini'));
+      }
+      if (!localStorage.getItem('bsjav_youtube_key') && localStorage.getItem('bsjav_youtube')) {
+        localStorage.setItem('bsjav_youtube_key', localStorage.getItem('bsjav_youtube'));
+      }
+
+      state.githubRepo = (localStorage.getItem('bsjav_github_repo') || 'brunethalvarez-stack/bsjav-ai-pro').trim();
+      state.githubToken = (localStorage.getItem('bsjav_github_token') || '').trim();
+      state.geminiKey = (localStorage.getItem('bsjav_gemini_key') || '').trim();
+      state.youtubeKey = (localStorage.getItem('bsjav_youtube_key') || '').trim();
+
+      const repoInput = document.getElementById('cfgGithubRepo');
+      const tokenInput = document.getElementById('cfgGithubToken');
+      const gemInput = document.getElementById('cfgGeminiKey');
+      const ytInput = document.getElementById('cfgYoutubeKey');
+      if (repoInput) repoInput.value = state.githubRepo;
+      if (tokenInput) tokenInput.value = state.githubToken;
+      if (gemInput) gemInput.value = state.geminiKey;
+      if (ytInput) ytInput.value = state.youtubeKey;
     }
 
     function openSettings() {
       reloadStateFromStorage();
-      document.getElementById('cfgBackendUrl').value = state.backendUrl;
-      document.getElementById('cfgGeminiKey').value = state.geminiKey;
-      document.getElementById('cfgYoutubeKey').value = state.youtubeKey;
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
@@ -356,146 +397,101 @@
       document.getElementById('settingsModal').classList.add('hidden');
     }
 
-    function setBadge(html, colorClass) {
+    function setMotorBadge(text, color) {
+      // color: 'green' | 'orange' | 'red'
+      // Usa el letrero que YA existe en index.html (id="serverBadge").
       const badge = document.getElementById('serverBadge');
-      badge.innerHTML = html;
+      if (!badge) return;
+      const dotColor = color === 'green' ? 'bg-emerald-500' : color === 'red' ? 'bg-red-500' : 'bg-amber-500';
+      const textColor = color === 'green' ? 'text-emerald-300' : color === 'red' ? 'text-red-300' : 'text-amber-300';
       badge.classList.remove('text-zinc-400', 'text-emerald-300', 'text-amber-300', 'text-red-300');
-      if (colorClass) badge.classList.add(colorClass);
+      badge.classList.add(textColor);
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span> ${text}`;
+    }
+
+    async function checkGithubConnection() {
+      if (!state.githubToken || !state.githubRepo) {
+        setMotorBadge('Configura Token', 'orange');
+        return false;
+      }
+      const res = await fetch(`https://api.github.com/repos/${state.githubRepo}`, {
+        headers: {
+          Authorization: `Bearer ${state.githubToken}`,
+          Accept: 'application/vnd.github+json'
+        }
+      });
+      return res.ok;
+    }
+
+    async function checkGeminiConnection() {
+      if (!state.geminiKey) return false;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(state.geminiKey)}`);
+      return res.ok;
+    }
+
+    async function checkYoutubeConnection() {
+      if (!state.youtubeKey) return false;
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=@YouTube&key=${encodeURIComponent(state.youtubeKey)}`);
+      return res.ok;
+    }
+
+    async function testAllServices() {
+      reloadStateFromStorage();
+      const statusBox = document.getElementById('cfgServiceStatus');
+      if (statusBox) statusBox.textContent = 'Verificando servicios...';
+
+      const [ghOk, gemOk, ytOk] = await Promise.all([
+        checkGithubConnection().catch(() => false),
+        checkGeminiConnection().catch(() => false),
+        checkYoutubeConnection().catch(() => false)
+      ]);
+
+      if (statusBox) {
+        statusBox.innerHTML =
+          `GitHub Actions: ${ghOk ? '✅ OK' : '❌ Error/Falta Token'} · ` +
+          `Gemini: ${gemOk ? '✅ OK' : '❌ Error/Falta Key'} · ` +
+          `YouTube: ${ytOk ? '✅ OK' : '❌ Error/Falta Key'}`;
+      }
+      setMotorBadge(ghOk ? 'Motor Activo' : 'Error GitHub', ghOk ? 'green' : 'red');
+      return { ghOk, gemOk, ytOk };
+    }
+
+    async function reconnectMotor() {
+      setMotorBadge('Verificando...', 'orange');
+      try {
+        const ok = await checkGithubConnection();
+        setMotorBadge(ok ? 'Motor Activo' : 'Error GitHub', ok ? 'green' : 'red');
+      } catch {
+        setMotorBadge('Sin conexión', 'red');
+      }
     }
 
     async function saveSettings() {
-      state.backendUrl = document.getElementById('cfgBackendUrl').value.trim().replace(/\/$/, '');
-      if (!state.backendUrl) {
-        alert('Escribe la URL de tu servidor Render (ejemplo: https://bsjav-backend.onrender.com) antes de guardar.');
+      const repo = (document.getElementById('cfgGithubRepo')?.value || '').trim().replace(/^\/+|\/+$/g, '');
+      const token = (document.getElementById('cfgGithubToken')?.value || '').trim();
+      const gem = (document.getElementById('cfgGeminiKey')?.value || '').trim();
+      const yt = (document.getElementById('cfgYoutubeKey')?.value || '').trim();
+      const errEl = document.getElementById('cfgErrorMsg');
+
+      if (!repo || !repo.includes('/') || !token) {
+        if (errEl) {
+          errEl.textContent = 'Ingresa el repositorio (usuario/repo) y tu GitHub Token antes de guardar.';
+          errEl.style.display = 'block';
+        }
         return;
       }
-      state.geminiKey = document.getElementById('cfgGeminiKey').value.trim();
-      state.youtubeKey = document.getElementById('cfgYoutubeKey').value.trim();
+      if (errEl) errEl.style.display = 'none';
 
-      localStorage.setItem('bsjav_backend', state.backendUrl);
-      localStorage.setItem('bsjav_gemini', state.geminiKey);
-      localStorage.setItem('bsjav_youtube', state.youtubeKey);
-
-      closeSettings();
-      // Confirmación inmediata: el guardado NO depende de que el servidor responda.
-      if (state.backendUrl) {
-        setBadge(`<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Guardado ✓ — despertando motor…`, 'text-emerald-300');
-      } else {
-        setBadge(`<span class="w-2 h-2 rounded-full bg-amber-500"></span> Configura URL`, 'text-zinc-400');
-      }
-      checkBackendHealth();
-    }
-
-    async function fetchWithTimeout(url, ms = 75000, options = {}) {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), ms);
-      try {
-        return await fetch(url, { ...options, signal: ctrl.signal });
-      } finally {
-        clearTimeout(t);
-      }
-    }
-
-    async function checkBackendHealth() {
+      localStorage.setItem('bsjav_github_repo', repo);
+      localStorage.setItem('bsjav_github_token', token);
+      localStorage.setItem('bsjav_gemini_key', gem);
+      localStorage.setItem('bsjav_youtube_key', yt);
       reloadStateFromStorage();
-      if (!state.backendUrl) {
-        setBadge(`<span class="w-2 h-2 rounded-full bg-amber-500"></span> Configura URL`, 'text-zinc-400');
-        return;
-      }
-      // La URL sí está guardada: nunca mostrar "Configura URL" a partir de aquí.
-      setBadge(`<span class="w-2 h-2 rounded-full bg-amber-500"></span> Despertando motor…`, 'text-amber-300');
-      // El plan gratis de Render se duerme a los 15 min sin uso: el primer intento
-      // despierta el servidor (~30-50 s) y el segundo ya lo encuentra activo.
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        try {
-          const res = await fetchWithTimeout(`${state.backendUrl}/`, 75000);
-          if (res.ok) {
-            setBadge(`<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Motor Activo`, 'text-emerald-300');
-            return;
-          }
-        } catch (e) { /* reintento abajo */ }
-        if (attempt === 1) await new Promise(r => setTimeout(r, 8000));
-      }
-      setBadge(`<span class="w-2 h-2 rounded-full bg-amber-500"></span> Motor en reposo — toca para reintentar`, 'text-amber-300');
-    }
 
-    function ensureConfig(needYoutube = false) {
-      reloadStateFromStorage();
-      if (!state.backendUrl) {
-        alert('Primero configura la URL de tu servidor Render en el icono de engranaje (⚙️).');
-        openSettings();
-        return false;
-      }
-      if (!needYoutube && !state.geminiKey) {
-        alert('Ingresa tu Gemini API Key en configuración (⚙️).');
-        openSettings();
-        return false;
-      }
-      if (needYoutube && !state.youtubeKey) {
-        alert('Ingresa tu YouTube Data API v3 Key en configuración (⚙️) para usar el Radar.');
-        openSettings();
-        return false;
-      }
-      return true;
-    }
-
-    // 1. IMPORTACIÓN MULTI-RED Y LOCAL
-    async function startUrlExtraction(overrideUrl = null) {
-      if (!ensureConfig(false)) return;
-      const url = overrideUrl || document.getElementById('videoUrlInput').value.trim();
-      if (!url) return alert('Pega un enlace de video válido.');
-
-      const folder = document.getElementById('folderInput').value.trim() || 'General';
-      const clipCount = parseInt(document.getElementById('clipCountInput').value);
-
-      showProgress('Despertando el motor en Render (la primera vez tarda ~40 s)…', 10);
-
-      try {
-        const res = await fetchWithTimeout(`${state.backendUrl}/api/process-url`, 120000, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            video_url: url,
-            gemini_api_key: state.geminiKey,
-            folder_name: folder,
-            clip_count: clipCount
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Error iniciando extracción');
-        pollJob(data.job_id);
-      } catch (err) {
-        alert(err.name === 'AbortError' ? 'El motor está despertando, espera 30 segundos y vuelve a intentarlo.' : err.message);
-        document.getElementById('jobProgressBox').classList.add('hidden');
-      }
-    }
-
-    async function startFileExtraction(event) {
-      if (!ensureConfig(false)) return;
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const folder = document.getElementById('folderInput').value.trim() || 'Subidas Locales';
-      const clipCount = parseInt(document.getElementById('clipCountInput').value);
-
-      showProgress(`Subiendo "${file.name}" al servidor...`, 12);
-
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('gemini_api_key', state.geminiKey);
-      formData.append('folder_name', folder);
-      formData.append('clip_count', clipCount);
-
-      try {
-        const res = await fetch(`${state.backendUrl}/api/process-upload`, {
-          method: 'POST',
-          body: formData
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Error subiendo archivo');
-        pollJob(data.job_id);
-      } catch (err) {
-        alert(err.message);
+      setMotorBadge('Verificando...', 'orange');
+      const { ghOk } = await testAllServices();
+      if (ghOk) {
+        closeSettings();
       }
     }
 
@@ -506,34 +502,158 @@
       document.getElementById('jobProgressBar').style.width = `${pct}%`;
     }
 
-    function pollJob(jobId) {
-      const interval = setInterval(async () => {
-        try {
-          const res = await fetch(`${state.backendUrl}/api/jobs/${jobId}`);
-          const job = await res.json();
+    // 1. IMPORTACIÓN POR ENLACE VÍA GITHUB ACTIONS
+    async function startUrlExtraction(overrideUrl = null) {
+      const url = overrideUrl || document.getElementById('videoUrlInput').value.trim();
+      if (!url) return alert('Pega un enlace de video válido.');
+      const folder = document.getElementById('folderInput').value.trim() || 'Proyectos Virales';
+      const clipCount = parseInt(document.getElementById('clipCountInput').value);
 
-          showProgress(job.message, job.progress);
-
-          if (job.status === 'completed') {
-            clearInterval(interval);
-            state.activeJob = job;
-            state.projects.unshift(job);
-            localStorage.setItem('bsjav_projects', JSON.stringify(state.projects));
-            setTimeout(() => {
-              document.getElementById('jobProgressBox').classList.add('hidden');
-              switchTab('clips');
-            }, 800);
-          } else if (job.status === 'error') {
-            clearInterval(interval);
-            alert(job.message);
-          }
-        } catch (e) {
-          console.error(e);
+      showProgress('Enviando tarea a GitHub Actions (16 GB RAM)...', 10);
+      try {
+        const clips = await extractViralClips(url, folder, clipCount, (pct, msg) => showProgress(msg, pct));
+        if (!clips || !clips.length) {
+          document.getElementById('jobProgressBox').classList.add('hidden');
+          return;
         }
-      }, 3000);
+        // job_id local (solo identificador del proyecto guardado): el job real
+        // de Actions vive en el Release job-{Date.now()} que genera el workflow.
+        const job = {
+          job_id: `${Date.now()}`,
+          folder,
+          source: url,
+          clips
+        };
+        state.activeJob = job;
+        state.projects.unshift(job);
+        localStorage.setItem('bsjav_projects', JSON.stringify(state.projects));
+        setTimeout(() => {
+          document.getElementById('jobProgressBox').classList.add('hidden');
+          switchTab('clips');
+        }, 800);
+      } catch (err) {
+        alert(err.message || 'Error en GitHub Actions');
+        document.getElementById('jobProgressBox').classList.add('hidden');
+      }
     }
 
-    // 2. RADAR DE CANALES DINÁMICO (CUALQUIER CANAL)
+    // --- IMPORTAR VÍA GITHUB ACTIONS + POLLING CADA 5s ---
+    async function extractViralClips(videoUrl, folder = 'Proyectos Virales', clipCount = 3, onProgress = () => {}) {
+      reloadStateFromStorage();
+      if (!state.githubToken || !state.githubRepo) {
+        alert('Primero configura tu GitHub Token en el icono de engranaje (⚙️).');
+        openSettings();
+        return;
+      }
+      if (!videoUrl) {
+        alert('Pega una URL de video válida.');
+        return;
+      }
+
+      const jobId = `${Date.now()}`;
+      const dispatchTime = Date.now() - 30000; // margen por diferencia de reloj con GitHub
+      onProgress(10, 'Enviando tarea a GitHub Actions (16 GB RAM)...');
+
+      const dispatchRes = await fetch(
+        `https://api.github.com/repos/${state.githubRepo}/actions/workflows/${GITHUB_WORKFLOW_FILE}/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${state.githubToken}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            ref: 'main',
+            inputs: {
+              video_url: videoUrl,
+              folder,
+              clip_count: String(clipCount),
+              job_id: jobId
+            }
+          })
+        }
+      );
+
+      if (!dispatchRes.ok) {
+        const errTxt = await dispatchRes.text();
+        throw new Error(`No se pudo iniciar GitHub Actions (${dispatchRes.status}): ${errTxt}`);
+      }
+
+      return await pollWorkflowJob(jobId, dispatchTime, onProgress);
+    }
+
+    async function pollWorkflowJob(jobId, dispatchTime, onProgress) {
+      const headers = {
+        Authorization: `Bearer ${state.githubToken}`,
+        Accept: 'application/vnd.github+json'
+      };
+
+      for (let attempt = 0; attempt < 300; attempt++) { // 300 x 5 s = 25 min = timeout del workflow
+        await new Promise(r => setTimeout(r, 5000));
+
+        // 1. Verificar si ya existe el Release job-{jobId}
+        const relRes = await fetch(`https://api.github.com/repos/${state.githubRepo}/releases/tags/job-${jobId}`, { headers });
+        if (relRes.ok) {
+          onProgress(95, 'Descargando resultados del Release...');
+          const release = await relRes.json();
+          const assets = release.assets || [];
+          const resultAsset = assets.find(a => a.name === 'result.json');
+
+          let metadata = { clips: [] };
+          if (resultAsset) {
+            const jsonRes = await fetch(resultAsset.url, {
+              headers: { ...headers, Accept: 'application/octet-stream' }
+            });
+            metadata = await jsonRes.json();
+          }
+
+          // Asociar URLs de descarga directa (y blob URL si el repo es privado)
+          const clipsWithUrls = await Promise.all((metadata.clips || []).map(async clip => {
+            const asset = assets.find(a => a.name === clip.filename);
+            let playUrl = asset?.browser_download_url || '';
+            if (asset && release.url) {
+              try {
+                const binRes = await fetch(asset.url, {
+                  headers: { ...headers, Accept: 'application/octet-stream' }
+                });
+                if (binRes.ok) {
+                  const blob = await binRes.blob();
+                  playUrl = URL.createObjectURL(blob);
+                }
+              } catch {
+                // Si es repo público, browser_download_url funciona directo
+              }
+            }
+            return { ...clip, downloadUrl: playUrl, publicUrl: asset?.browser_download_url || '' };
+          }));
+
+          onProgress(100, '¡Clips virales listos!');
+          state.clips = clipsWithUrls;
+          return clipsWithUrls;
+        }
+
+        // 2. Consultar estado del Run para mostrar progreso real
+        const runsRes = await fetch(
+          `https://api.github.com/repos/${state.githubRepo}/actions/workflows/${GITHUB_WORKFLOW_FILE}/runs?event=workflow_dispatch&per_page=5`,
+          { headers }
+        );
+        if (runsRes.ok) {
+          const runsData = await runsRes.json();
+          const run = (runsData.workflow_runs || []).find(r => new Date(r.created_at).getTime() >= dispatchTime);
+          if (run) {
+            if (run.status === 'queued') onProgress(20, 'En cola en GitHub Actions...');
+            else if (run.status === 'in_progress') onProgress(55, 'Extrayendo clips 9:16 + subtítulos karaoke...');
+            else if (run.status === 'completed' && run.conclusion !== 'success') {
+              throw new Error(`El workflow falló (${run.conclusion}). Revisa la pestaña Actions en GitHub.`);
+            }
+          }
+        }
+      }
+      throw new Error('Tiempo de espera agotado consultando el job en GitHub Actions.');
+    }
+
+    // 2. RADAR DE CANALES DINÁMICO (DIRECTO A YOUTUBE, SIN BACKEND)
     function renderSavedChannelChips() {
       const box = document.getElementById('savedChannelsChips');
       if (!state.savedChannels.length) {
@@ -549,7 +669,12 @@
     }
 
     async function scanChannelRadar() {
-      if (!ensureConfig(true)) return;
+      reloadStateFromStorage();
+      if (!state.youtubeKey) {
+        alert('Ingresa tu YouTube Data API v3 Key en configuración (⚙️).');
+        openSettings();
+        return;
+      }
       const input = document.getElementById('radarChannelInput').value.trim();
       if (!input) return alert('Escribe cualquier @handle o URL de canal de YouTube.');
 
@@ -557,17 +682,8 @@
       grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-zinc-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Escaneando métricas del canal...</div>`;
 
       try {
-        const res = await fetch(`${state.backendUrl}/api/radar`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            channel_input: input,
-            youtube_api_key: state.youtubeKey,
-            max_results: 8
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Error consultando YouTube API');
+        const data = await scanYoutubeChannel(input);
+        if (!data.channel) throw new Error('Canal no encontrado.');
 
         // Guardar canal en historial rápido si no existe
         if (!state.savedChannels.includes(input)) {
@@ -606,6 +722,116 @@
       } catch (err) {
         grid.innerHTML = `<div class="col-span-full text-center py-6 text-red-400 text-sm">${err.message}</div>`;
       }
+    }
+
+    // --- YT RADAR DIRECTO DESDE EL NAVEGADOR (SIN BACKEND) ---
+    // Devuelve la MISMA forma que devolvía el radar del backend
+    // ({channel:{id,title,thumb}, videos:[{id,url,title,thumbnail,views,likes,
+    // published_at,viral_score}]}) para que el render actual de index.html
+    // (radarResultsGrid / radarChannelHeader) siga funcionando sin cambios.
+    async function scanYoutubeChannel(channelInput) {
+      reloadStateFromStorage();
+      if (!state.youtubeKey) {
+        alert('Ingresa tu YouTube Data API v3 Key en configuración (⚙️).');
+        openSettings();
+        return { channel: null, videos: [] };
+      }
+
+      const ytGet = async (path, params) => {
+        const url = `https://www.googleapis.com/youtube/v3/${path}?` +
+          new URLSearchParams({ ...params, key: state.youtubeKey }).toString();
+        const res = await fetch(url);
+        return res.json();
+      };
+
+      let handle = channelInput.trim();
+      if (handle.includes('youtube.com/')) {
+        const match = handle.match(/@[^/?]+/);
+        if (match) {
+          handle = match[0];
+        } else {
+          // URL sin @handle (p. ej. /channel/UC... o /c/...): resolver por búsqueda.
+          handle = handle.split('/').filter(Boolean).pop();
+        }
+      }
+
+      let channel = null;
+      if (handle.startsWith('@')) {
+        const chData = await ytGet('channels', {
+          part: 'contentDetails,statistics,snippet',
+          forHandle: handle
+        });
+        channel = chData.items?.[0] || null;
+      }
+      if (!channel) {
+        // Respaldo (igual que el backend): búsqueda general de canal por nombre.
+        const searchData = await ytGet('search', {
+          part: 'snippet',
+          q: handle.replace(/^@/, ''),
+          type: 'channel',
+          maxResults: 1
+        });
+        const foundId = searchData.items?.[0]?.snippet?.channelId;
+        if (!foundId) throw new Error('Canal no encontrado.');
+        const chData = await ytGet('channels', {
+          part: 'contentDetails,statistics,snippet',
+          id: foundId
+        });
+        channel = chData.items?.[0] || null;
+      }
+      if (!channel) throw new Error('Canal no encontrado.');
+
+      const subs = Math.max(1, Number(channel.statistics?.subscriberCount || 1));
+      const uploadsId = channel.contentDetails.relatedPlaylists.uploads;
+
+      const plData = await ytGet('playlistItems', {
+        part: 'contentDetails',
+        maxResults: 10,
+        playlistId: uploadsId
+      });
+      const videoIds = (plData.items || []).map(i => i.contentDetails.videoId).join(',');
+      if (!videoIds) {
+        return {
+          channel: { id: channel.id, title: channel.snippet.title, thumb: channel.snippet.thumbnails?.default?.url || '' },
+          videos: []
+        };
+      }
+
+      const vidData = await ytGet('videos', {
+        part: 'snippet,statistics',
+        id: videoIds
+      });
+
+      const videos = (vidData.items || []).map(v => {
+        const views = Number(v.statistics?.viewCount || 0);
+        const likes = Number(v.statistics?.likeCount || 0);
+        // Fórmula de Gemini (se conserva): (vistas/subs)*100 + (likes/vistas)*100,
+        // con tope 100. DIFIERE de la del backend en Render, que era por
+        // engagement: min(99, 55 + engagement*6 + min(vistas,500000)/25000).
+        // Se mantiene la de Gemini porque discrimina mejor entre canales chicos
+        // y grandes (normaliza por suscriptores) y no tiene base fija de 55.
+        const viralScore = Math.min(100, Math.round((views / subs) * 100 + (views > 0 ? (likes / views) * 100 : 0)));
+        return {
+          id: v.id,
+          url: `https://www.youtube.com/watch?v=${v.id}`,
+          title: v.snippet.title,
+          thumbnail: v.snippet.thumbnails?.medium?.url || '',
+          views,
+          likes,
+          published_at: (v.snippet.publishedAt || '').slice(0, 10),
+          viral_score: viralScore
+        };
+      });
+
+      videos.sort((a, b) => b.viral_score - a.viral_score);
+      return {
+        channel: {
+          id: channel.id,
+          title: channel.snippet.title,
+          thumb: channel.snippet.thumbnails?.default?.url || ''
+        },
+        videos
+      };
     }
 
     // 3. CARPETAS
@@ -652,7 +878,11 @@
       document.getElementById('activeProjectLabel').innerText = `Fuente: ${job.source}`;
 
       const sorted = [...job.clips].sort((a, b) => b.score - a.score);
-      container.innerHTML = sorted.map((clip, i) => `
+      // CORRECCIÓN (integración): el botón debe abrir el clip en su posición
+      // ORIGINAL del arreglo, no en la posición ordenada; antes abría otro clip.
+      container.innerHTML = sorted.map((clip) => {
+        const origIdx = job.clips.indexOf(clip);
+        return `
         <div class="glass rounded-2xl p-5 flex flex-col justify-between space-y-4 border border-zinc-800">
           <div class="space-y-2">
             <div class="flex items-center justify-between">
@@ -664,14 +894,14 @@
             <h3 class="font-bold text-base">${clip.title}</h3>
             <p class="text-xs text-zinc-300 leading-relaxed">${clip.reason}</p>
           </div>
-          <button onclick="openInStudio(${i})" class="w-full gradient-btn py-2.5 rounded-xl text-xs font-bold text-white">
+          <button onclick="openInStudio(${origIdx})" class="w-full gradient-btn py-2.5 rounded-xl text-xs font-bold text-white">
             <i class="fa-solid fa-sliders mr-1"></i> Editar en Estudio 9:16
           </button>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
-    // 5. ESTUDIO EDITOR Y EXPORTACIÓN 9:16
+    // 5. ESTUDIO EDITOR Y DESCARGA 9:16
     function openInStudio(clipIdx) {
       const clip = state.activeJob.clips[clipIdx];
       state.activeClipIndex = clipIdx;
@@ -698,46 +928,29 @@
       document.getElementById('previewCaptionText').style.color = map[assColor] || '#fde047';
     }
 
-    async function renderFinalClip() {
+    // Los clips ya vienen renderizados de GitHub Actions: no hay
+    // render en el servidor. El botón solo descarga el .mp4 del Release.
+    // (Los campos de título/tiempos/color del Estudio son solo vista previa
+    // y no vuelven a renderizar el video.)
+    function downloadFinalClip() {
       if (!state.activeJob) return;
-      const btn = document.getElementById('exportBtn');
-      btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Renderizando 9:16 con FFmpeg...`;
-
-      try {
-        const res = await fetch(`${state.backendUrl}/api/render-clip`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            job_id: state.activeJob.job_id,
-            clip_index: state.activeClipIndex,
-            start_time: parseFloat(document.getElementById('editStartSec').value),
-            end_time: parseFloat(document.getElementById('editEndSec').value),
-            viral_title: document.getElementById('editClipTitle').value,
-            caption_color: document.getElementById('editCaptionColor').value,
-            burn_captions: document.getElementById('editBurnCaptions').checked
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Error renderizando video');
-
-        const fullDownloadUrl = `${state.backendUrl}${data.download_url}`;
-        const link = document.getElementById('downloadFinalLink');
-        link.href = fullDownloadUrl;
-        link.download = data.filename;
-        document.getElementById('exportResultBox').classList.remove('hidden');
-      } catch (err) {
-        alert(err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-download"></i> Exportar 9:16 HD 720p (.MP4)`;
+      const clip = state.activeJob.clips[state.activeClipIndex];
+      if (!clip || !clip.downloadUrl) {
+        alert('Este clip no tiene enlace de descarga. Vuelve a Importar y extrae los clips de nuevo.');
+        return;
       }
+      const link = document.getElementById('downloadFinalLink');
+      link.href = clip.downloadUrl;
+      link.download = clip.filename || 'clip.mp4';
+      document.getElementById('exportResultBox').classList.remove('hidden');
+      link.click();
     }
 
     // Inicialización
+    reloadStateFromStorage(); // migración única de claves viejas (bsjav_gemini/youtube)
     document.getElementById('serverBadge').style.cursor = 'pointer';
-    document.getElementById('serverBadge').onclick = () => checkBackendHealth();
-    checkBackendHealth();
+    document.getElementById('serverBadge').onclick = () => reconnectMotor();
+    reconnectMotor();
     renderSavedChannelChips();
   </script>
 </body>

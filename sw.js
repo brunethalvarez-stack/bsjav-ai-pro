@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bsjav-ai-pro-v2';
+const CACHE_NAME = 'bsjav-ai-pro-v3';
 const ASSETS = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -19,6 +19,8 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  // Navegación (la página misma): siempre a la red primero; solo sin
+  // conexión se usa el caché, para que nunca quede servido un index.html viejo.
   if (e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request).then((res) => {
