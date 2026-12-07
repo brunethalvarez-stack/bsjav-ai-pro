@@ -1,0 +1,73 @@
+name: Extract Viral Clips
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: 'URL del video (YouTube, TikTok, IG, FB)'
+        required: true
+        type: string
+      folder:
+        description: 'Carpeta destino'
+        required: false
+        default: 'Proyectos Virales'
+        type: string
+      clip_count:
+        description: 'Cantidad de clips a extraer'
+        required: false
+        default: '3'
+        type: string
+      job_id:
+        description: 'ID único del trabajo'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  process:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Instalar FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Instalar dependencias Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install yt-dlp faster-whisper google-genai mediapipe opencv-python-headless
+
+      - name: Procesar video y generar clips 9:16
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: |
+          mkdir -p output
+          python scripts/process_video.py \
+            --url "${{ inputs.video_url }}" \
+            --folder "${{ inputs.folder }}" \
+            --count "${{ inputs.clip_count }}" \
+            --job-id "${{ inputs.job_id }}" \
+            --out-dir "output"
+
+      - name: Publicar clips en GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "job-${{ inputs.job_id }}" \
+            output/*.mp4 output/result.json \
+            --title "Job ${{ inputs.job_id }}" \
+            --notes "Carpeta: ${{ inputs.folder }} | Origen: ${{ inputs.video_url }}"
